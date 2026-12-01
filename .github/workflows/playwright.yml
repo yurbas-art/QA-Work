@@ -13,6 +13,7 @@ on:
   workflow_dispatch:
 
 jobs:
+  # 1. Статический анализ
   static-analysis:
     name: Static Analysis
     runs-on: ubuntu-latest
@@ -22,19 +23,23 @@ jobs:
         working-directory: code/24.11/tests
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: code/24.11/tests/package-lock.json
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
       - name: TypeScript Static Analysis
         run: npx tsc --noEmit
 
+  # 2. Подготовка и проверка проекта автотестов
   build:
     name: Build Test Project
     runs-on: ubuntu-latest
@@ -45,19 +50,23 @@ jobs:
         working-directory: code/24.11/tests
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: code/24.11/tests/package-lock.json
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
       - name: Validate Playwright configuration
         run: npx playwright test --list
 
+  # 3. Запуск тестов и публикация отчёта
   application-tests:
     name: Application Tests
     runs-on: ubuntu-latest
@@ -73,15 +82,18 @@ jobs:
         working-directory: code/24.11/tests
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: code/24.11/tests/package-lock.json
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
@@ -92,7 +104,7 @@ jobs:
       - name: Run Playwright tests
         run: npm test
 
-      - name: Upload HTML report
+      - name: Generate and upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
