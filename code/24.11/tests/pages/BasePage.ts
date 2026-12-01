@@ -1,17 +1,21 @@
+
 import { Page, Locator } from '@playwright/test';
 
 export class BasePage {
     protected readonly page: Page;
-    protected readonly baseUrl = 'https://green-extrusion.eu';
+    protected readonly baseUrl: string;
 
     constructor(page: Page) {
         this.page = page;
+        this.baseUrl = (
+            process.env.BASE_URL ?? 'https://green-extrusion.eu'
+        ).replace(/\/+$/, '');
     }
 
     async open(path = ''): Promise<void> {
         await this.page.goto(`${this.baseUrl}${path}`, {
             waitUntil: 'domcontentloaded',
-            timeout: 30000
+            timeout: Number(process.env.API_TIMEOUT ?? 30000)
         });
     }
 
