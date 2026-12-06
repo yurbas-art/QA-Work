@@ -39,7 +39,7 @@ jobs:
       - name: TypeScript Static Analysis
         run: npx tsc --noEmit
 
-  # 2. Подготовка и проверка проекта автотестов
+  # 2. Подготовка проекта автотестов
   build:
     name: Build Test Project
     runs-on: ubuntu-latest
@@ -66,7 +66,7 @@ jobs:
       - name: Validate Playwright configuration
         run: npx playwright test --list
 
-  # 3. Запуск тестов и публикация отчёта
+  # 3. Запуск тестов и сохранение отчёта
   application-tests:
     name: Application Tests
     runs-on: ubuntu-latest
@@ -104,7 +104,7 @@ jobs:
       - name: Run Playwright tests
         run: npm test
 
-      - name: Generate and upload HTML report
+      - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:

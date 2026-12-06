@@ -1,27 +1,38 @@
+
 import { test, expect } from '@playwright/test';
 
 test.describe('Green Extrusion API + UI', () => {
     test('Articles from API are displayed as cards on the page', async ({ request, page }) => {
+        const baseUrl = (
+            process.env.BASE_URL ?? 'https://green-extrusion.eu'
+        ).replace(/\/+$/, '');
+
+        const apiBaseUrl = (
+            process.env.API_BASE_URL ??
+            `${baseUrl}/wp-json/wp/v2`
+        ).replace(/\/+$/, '');
+
+        const apiTimeout = Number(process.env.API_TIMEOUT ?? 30000);
 
         const response = await request.get(
-            'https://green-extrusion.eu/wp-json/wp/v2/posts?per_page=100'
+            `${apiBaseUrl}/posts?per_page=100`,
+            { timeout: apiTimeout }
         );
-        
+
         expect(response.status()).toBe(200);
+
         const posts = await response.json();
 
-        
         const categoryUrl =
-            'https://green-extrusion.eu/know-how/extrusion-technology/';
+            `${baseUrl}/know-how/extrusion-technology/`;
 
         const categoryPosts = posts.filter((post: any) =>
             post.link.startsWith(categoryUrl)
         );
 
-        
         await page.goto(categoryUrl, {
             waitUntil: 'domcontentloaded',
-            timeout: 30000
+            timeout: apiTimeout
         });
 
         const cards = page.locator('article.get-cat-article');
@@ -29,17 +40,13 @@ test.describe('Green Extrusion API + UI', () => {
         await expect(cards).toHaveCount(categoryPosts.length);
         expect(categoryPosts.length).toBeGreaterThan(0);
 
-        
         for (const post of categoryPosts) {
-
             const card = cards.filter({
                 has: page.locator(`h3 a[href="${post.link}"]`)
             });
 
-            
             await expect(card).toBeVisible();
 
-            
             const expectedTitle = post.title.rendered
                 .replace(/&#8211;/g, '–')
                 .replace(/&#8212;/g, '—')
@@ -50,12 +57,10 @@ test.describe('Green Extrusion API + UI', () => {
                 card.locator('h3 a')
             ).toHaveText(expectedTitle);
 
-            
             await expect(
                 card.locator('h3 a')
             ).toHaveAttribute('href', post.link);
 
-            
             const siblingCheck = await card.evaluate((article) => {
                 const body = article.querySelector('.get-cat-article-body');
 
@@ -78,3 +83,4 @@ test.describe('Green Extrusion API + UI', () => {
         }
     });
 });
+

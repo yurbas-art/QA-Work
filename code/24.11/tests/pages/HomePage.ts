@@ -1,37 +1,39 @@
-// code/24.11/tests/page 
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class HomePage extends BasePage {
+    readonly mainHeading: Locator;
+    readonly header: Locator;
+    readonly footer: Locator;
+    readonly navigationLinks: Locator;
+
     constructor(page: Page) {
         super(page);
+
+        this.mainHeading = page.locator('h1');
+        this.header = page.locator('header');
+        this.footer = page.locator('footer');
+        this.navigationLinks = page.locator('header a[href]');
     }
 
-    get mainHeading() {
-        return this.page.locator('h1');
-    }
-
-    get header() {
-        return this.page.locator('header');
-    }
-
-    get footer() {
-        return this.page.locator('footer');
-    }
-
-    async openHome() {
+    async openHome(): Promise<void> {
         await this.open('/');
     }
 
-    async openProducts() {
+    async openProducts(): Promise<void> {
         await this.open('/products/');
     }
 
-    async openContact() {
+    async openContact(): Promise<void> {
         await this.open('/contact/');
     }
 
-    async checkHeading() {
-        return await this.page.locator('h1').isVisible();
+    async checkHeading(): Promise<boolean> {
+        return await this.isVisible(this.mainHeading);
+    }
+
+    async getHeadingText(): Promise<string> {
+        return await this.getText(this.mainHeading);
     }
 }
+
