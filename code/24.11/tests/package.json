@@ -1,12 +1,17 @@
+
 {
   "name": "green-extrusion-tests",
   "version": "1.0.0",
   "scripts": {
-    "test": "npx playwright test",
-    "report": "npx playwright show-report"
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "build": "playwright test --list"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "@types/node": "^22.0.0",
     "typescript": "^7.0.2"
   }
 }
+
