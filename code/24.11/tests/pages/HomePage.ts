@@ -7,6 +7,18 @@ export class HomePage extends BasePage {
         super(page);
     }
 
+    get mainHeading() {
+        return this.page.locator('h1');
+    }
+
+    get header() {
+        return this.page.locator('header');
+    }
+
+    get footer() {
+        return this.page.locator('footer');
+    }
+
     async openHome() {
         await this.open('/');
     }
