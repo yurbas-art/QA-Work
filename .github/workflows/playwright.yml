@@ -1,0 +1,113 @@
+name: Playwright CI
+
+on:
+  push:
+    branches:
+      - 'Staging(Yurbas-art)'
+
+  pull_request:
+    branches:
+      - release
+
+  workflow_dispatch:
+
+jobs:
+  # 1. Статический анализ
+  static-analysis:
+    name: Static Analysis
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: code/24.11/tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: code/24.11/tests/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript Static Analysis
+        run: npx tsc --noEmit
+
+  # 2. Подготовка проекта автотестов
+  build:
+    name: Build Test Project
+    runs-on: ubuntu-latest
+    needs: static-analysis
+
+    defaults:
+      run:
+        working-directory: code/24.11/tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: code/24.11/tests/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Playwright configuration
+        run: npx playwright test --list
+
+  # 3. Запуск тестов и сохранение отчёта
+  application-tests:
+    name: Application Tests
+    runs-on: ubuntu-latest
+    needs: build
+
+    env:
+      BASE_URL: ${{ vars.BASE_URL || 'https://green-extrusion.eu' }}
+      API_BASE_URL: ${{ vars.API_BASE_URL || 'https://green-extrusion.eu/wp-json/wp/v2' }}
+      API_TIMEOUT: ${{ vars.API_TIMEOUT || '30000' }}
+
+    defaults:
+      run:
+        working-directory: code/24.11/tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: code/24.11/tests/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Check application availability
+        run: curl --fail --silent --show-error "$BASE_URL" --output /dev/null
+
+      - name: Run Playwright tests
+        run: npm test
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: code/24.11/tests/playwright-report/
+          retention-days: 14
+          if-no-files-found: warn
