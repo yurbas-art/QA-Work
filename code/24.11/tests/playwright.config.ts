@@ -8,7 +8,10 @@ export default defineConfig({
         headless: true
     },
     reporter: [
-        ['list'],
-        ['html', { outputFolder: 'playwright-report', open: 'never' }]
-    ]
+    ['list'],
+    ['html', {
+        outputFolder: 'playwright-report',
+        open: 'never'
+    }]
+]
 });
