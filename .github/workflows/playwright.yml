@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - 'Staging(Yurbas-art)'
+      - 'homework/final-report'
 
   pull_request:
     branches:
@@ -12,8 +13,11 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  # 1. Статический анализ
+  # 1. Статический анализ TypeScript
   static-analysis:
     name: Static Analysis
     runs-on: ubuntu-latest
@@ -39,7 +43,7 @@ jobs:
       - name: TypeScript Static Analysis
         run: npx tsc --noEmit
 
-  # 2. Подготовка проекта автотестов
+  # 2. Проверка конфигурации тестового проекта
   build:
     name: Build Test Project
     runs-on: ubuntu-latest
@@ -66,7 +70,7 @@ jobs:
       - name: Validate Playwright configuration
         run: npx playwright test --list
 
-  # 3. Запуск тестов и сохранение отчёта
+  # 3. Запуск тестов приложения
   application-tests:
     name: Application Tests
     runs-on: ubuntu-latest
@@ -95,7 +99,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
+      - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Check application availability
@@ -104,7 +108,7 @@ jobs:
       - name: Run Playwright tests
         run: npm test
 
-      - name: Upload HTML report
+      - name: Upload Playwright HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
