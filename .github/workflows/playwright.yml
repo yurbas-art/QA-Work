@@ -4,12 +4,16 @@ on:
   push:
     branches:
       - 'Staging(Yurbas-art)'
+      - 'homework/final-report'
 
   pull_request:
     branches:
       - release
 
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   # 1. Статический анализ
