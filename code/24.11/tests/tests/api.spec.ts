@@ -2,6 +2,37 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Green Extrusion API + UI', () => {
+    test('Articles endpoint returns valid JSON records', async ({ request }) => {
+        const baseUrl = (
+            process.env.BASE_URL ?? 'https://green-extrusion.eu'
+        ).replace(/\/+$/, '');
+        const apiBaseUrl = (
+            process.env.API_BASE_URL ??
+            `${baseUrl}/wp-json/wp/v2`
+        ).replace(/\/+$/, '');
+
+        const response = await request.get(`${apiBaseUrl}/posts?per_page=5`);
+
+        expect(response.status()).toBe(200);
+        expect(response.headers()['content-type']).toContain('application/json');
+
+        const posts = await response.json() as Array<{
+            id: number;
+            date: string;
+            slug: string;
+            title: { rendered: string };
+        }>;
+
+        expect(Array.isArray(posts)).toBe(true);
+        expect(posts.length).toBeGreaterThan(0);
+        for (const post of posts) {
+            expect(typeof post.id).toBe('number');
+            expect(post.date).toBeTruthy();
+            expect(post.slug).toBeTruthy();
+            expect(post.title.rendered).toBeTruthy();
+        }
+    });
+
     test('Articles from API are displayed as cards on the page', async ({ request, page }) => {
         const baseUrl = (
             process.env.BASE_URL ?? 'https://green-extrusion.eu'
